@@ -2099,28 +2099,30 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     required bool isVertical,
     DeviceOrientation? orientation,
   }) {
+    final reason = 'fullscreen mode=${mode.name} vertical=$isVertical';
     if (orientation == null && (mode == .none || mode == .gravity)) {
+      logOrientationDecision('$reason target=unchanged');
       return null;
     }
     if (orientation == null &&
         (mode == .vertical ||
             (mode == .auto && isVertical) ||
             (mode == .ratio && (isVertical || screenRatio < kScreenRatio)))) {
-      return portraitUpMode();
+      return portraitUpMode(reason: reason);
     } else {
       // https://github.com/flutter/flutter/issues/73651
       // https://github.com/flutter/flutter/issues/183708
       if (Platform.isAndroid) {
         if ((orientation ?? _orientation) == .landscapeRight) {
-          return landscapeRightMode();
+          return landscapeRightMode(reason: reason);
         } else {
-          return landscapeLeftMode();
+          return landscapeLeftMode(reason: reason);
         }
       } else {
         if (orientation == .landscapeLeft) {
-          return landscapeLeftMode();
+          return landscapeLeftMode(reason: reason);
         } else {
-          return landscapeRightMode();
+          return landscapeRightMode(reason: reason);
         }
       }
     }
@@ -2157,6 +2159,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
             showSystemBar();
           }
           if (orientation == null && mode == .none) {
+            logOrientationDecision('exit mode=none target=unchanged');
             return;
           }
           await resetScreenRotation();
@@ -2271,9 +2274,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   Future<void>? resetScreenRotation() {
     if (horizontalScreen) {
-      return fullMode();
+      return fullMode(reason: 'restore horizontalScreen=true');
     } else {
-      return portraitUpMode();
+      return portraitUpMode(reason: 'restore horizontalScreen=false');
     }
   }
 

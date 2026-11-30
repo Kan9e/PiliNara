@@ -122,8 +122,18 @@ void main() async {
 
   if (PlatformUtils.isMobile) {
     if (Platform.isAndroid) MaxScreenSize.init();
+    if (Platform.isIOS) {
+      iosOrientation.afterFirstFrame(() {
+        if (Pref.horizontalScreen) {
+          fullMode(reason: 'startup horizontalScreen=true');
+        } else {
+          portraitUpMode(reason: 'startup horizontalScreen=false');
+        }
+      });
+    }
     await Future.wait([
-      if (Pref.horizontalScreen) ?fullMode() else ?portraitUpMode(),
+      if (!Platform.isIOS)
+        if (Pref.horizontalScreen) ?fullMode() else ?portraitUpMode(),
       setupServiceLocator(),
       if (Platform.isIOS) IOSPipHelper.init(),
     ]);

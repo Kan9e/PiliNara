@@ -18,6 +18,9 @@ import UIKit
       FlutterEventChannel(name: "pilinara/player/outputVolume", binaryMessenger: registrar.messenger())
         .setStreamHandler(PlayerVolumeObserver())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PlayerOrientation") {
+      PlayerOrientation.register(with: registrar)
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PipPlugin") {
       PipPlugin.register(with: registrar)
     }
