@@ -35,7 +35,7 @@ jobs:
         run: lib/scripts/patch.ps1 iOS
 
       - name: Test player gestures and orientation
-        run: flutter test test/features/player_swipe_back_test.dart test/features/ios_orientation_test.dart --no-pub
+        run: flutter test test/features/player_swipe_back_test.dart test/features/ios_orientation_test.dart test/features/pip_edge_dismiss_test.dart --no-pub
 
       - name: Build iOS
         run: |

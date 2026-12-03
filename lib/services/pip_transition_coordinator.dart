@@ -20,6 +20,7 @@ class PipWindowMemory {
   /// 上次摆放的窗口左上角(全局坐标);恢复时按当前屏幕钳回界内
   static Offset? position;
   static double scale = 1.0;
+  static const double edgeMargin = 16.0;
 
   /// 小窗长/短边比例(所有设备档一致:200:112),竖屏上限换算用
   static const double pipAspectRatio = 200 / 112;
@@ -44,7 +45,7 @@ class PipWindowMemory {
     final size = isVertical ? Size(short, long) : Size(long, short);
     final x = screen.width - size.width;
     final y = screen.height - size.height;
-    return Offset((position?.dx ?? x - 16).clamp(0.0, max(0.0, x)),
+    return Offset((position?.dx ?? x - edgeMargin).clamp(0.0, max(0.0, x)),
         (position?.dy ?? y - 100).clamp(0.0, max(0.0, y))) & size;
   }
 

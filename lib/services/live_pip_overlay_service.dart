@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'dart:math' show max, min;
 
 import 'package:PiliPlus/common/widgets/pip_control_button.dart';
+import 'package:PiliPlus/common/widgets/pip_edge_dismiss.dart';
 import 'package:PiliPlus/common/widgets/pip_mini_video_content.dart';
 import 'package:PiliPlus/features/pip_diagnostics/pip_diagnostics.dart';
 import 'package:PiliPlus/pages/live_room/controller.dart';
@@ -127,12 +128,15 @@ class LivePipOverlayService {
     _savedController = controller;
     _savedPlayerController = plPlayerController;
 
-    _overlayEntry = OverlayEntry(
+    late final OverlayEntry entry;
+    _overlayEntry = entry = OverlayEntry(
       builder: (context) => LivePipWidget(
+        key: ObjectKey(entry),
         heroTag: heroTag,
         roomId: roomId,
         plPlayerController: plPlayerController,
         onClose: () {
+          if (!identical(_overlayEntry, entry)) return;
           stopLivePip(callOnClose: true, immediate: true);
         },
         onReturn: () {
@@ -147,9 +151,10 @@ class LivePipOverlayService {
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!identical(_overlayEntry, entry)) return;
       try {
         final overlayContext = Get.overlayContext ?? context;
-        Overlay.of(overlayContext).insert(_overlayEntry!);
+        Overlay.of(overlayContext).insert(entry);
         pipDiag(
           'livePip',
           'overlay inserted status=${plPlayerController.playerStatus.name}',
@@ -298,7 +303,7 @@ class _LivePipWidgetState extends State<LivePipWidget>
   Timer? _hideTimer;
   // 桌面端:鼠标悬停时控制栏保持显示,移出即隐藏
   bool _hovering = false;
-  bool _isClosing = false;
+  bool get _isClosing => !_closeCtr.isDismissed;
   bool _isRefreshing = false;
 
   PipTransitionCoordinator get _transition => LivePipOverlayService.transition;
@@ -310,11 +315,7 @@ class _LivePipWidgetState extends State<LivePipWidget>
     duration: PipTransitionCoordinator.animDuration,
   )..addStatusListener(_onPhaseAnimStatus);
 
-  // X 关闭的缩小淡出
-  late final AnimationController _closeCtr = AnimationController(
-    vsync: this,
-    duration: PipTransitionCoordinator.closeFadeDuration,
-  );
+  late final _closeCtr = PipCloseAnimation(vsync: this);
 
   @override
   void initState() {
@@ -367,14 +368,13 @@ class _LivePipWidgetState extends State<LivePipWidget>
     }
   }
 
-  // X 关闭:先播缩小淡出,动画完成后才真正走 stopLivePip
-  void _beginClose() {
-    if (_isClosing) return;
+  // 按钮淡出或手势滑出结束后，统一走现有关闭回调。
+  void _beginClose([PipEdgeExit? exit]) {
+    if (_isClosing || _transition.phase != PipPhase.active) return;
     _hideTimer?.cancel();
-    setState(() => _isClosing = true);
-    _closeCtr.forward(from: 0).then((_) {
+    _closeCtr.close(() {
       if (mounted) widget.onClose();
-    });
+    }, exit);
   }
 
   @override
@@ -387,7 +387,7 @@ class _LivePipWidgetState extends State<LivePipWidget>
     _closeCtr.dispose();
     _hideTimer?.cancel();
     _wheelResizeTimer?.cancel();
-    if (LivePipOverlayService._overlayEntry != null) {
+    if (widget.key == ObjectKey(LivePipOverlayService._overlayEntry)) {
       LivePipOverlayService._onCloseCallback = null;
       LivePipOverlayService._onReturnCallback = null;
     }
@@ -607,9 +607,9 @@ class _LivePipWidgetState extends State<LivePipWidget>
           final progress = PipTransitionCoordinator.animCurve.transform(
             _phaseCtr.value,
           );
-          final rect = _transition.resolveRect(
-            miniRect: miniRect,
-            progress: progress,
+          final rect = _closeCtr.rectAt(
+            _transition.resolveRect(miniRect: miniRect, progress: progress),
+            screenSize,
           );
           final radius = _transition.resolveRadius(base: 8, progress: progress);
           final bool inTransition =
@@ -632,7 +632,7 @@ class _LivePipWidgetState extends State<LivePipWidget>
           // inTransition(收起/归位)与 _instantResize(捏合/滚轮)期间归零,
           // 与 AnimatedContainer 行为一致。
           return AnimatedPositioned(
-            duration: inTransition || _instantResize
+            duration: inTransition || _instantResize || _closeCtr.sliding
                 ? Duration.zero
                 : const Duration(milliseconds: 250),
             curve: Curves.easeOutCubic,
@@ -668,19 +668,14 @@ class _LivePipWidgetState extends State<LivePipWidget>
                     onEnter: _onHoverEnter,
                     onExit: _onHoverExit,
                     child: FadeTransition(
-                      opacity: _closeCtr.drive(Tween(begin: 1.0, end: 0.0)),
+                      opacity: _closeCtr.opacity,
                       child: ScaleTransition(
-                        scale: _closeCtr.drive(
-                          Tween(
-                            begin: 1.0,
-                            end: 0.85,
-                          ).chain(CurveTween(curve: Curves.easeOut)),
-                        ),
+                        scale: _closeCtr.scale,
                         child: AnimatedContainer(
                           // 过渡中矩形逐帧由协调器插值给出;捏合/滚轮中尺寸须与
                           // 位置同帧生效(见 _instantResize)。两者时长归零,
                           // 仅双击档位切换保留 250ms 尺寸过渡
-                          duration: inTransition || _instantResize
+                          duration: inTransition || _instantResize || _closeCtr.sliding
                               ? Duration.zero
                               : const Duration(milliseconds: 250),
                           curve: Curves.easeOutCubic,
@@ -702,8 +697,9 @@ class _LivePipWidgetState extends State<LivePipWidget>
                             child: Stack(
                               children: [
                                 Positioned.fill(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
+                                  child: PipDragSurface(
+                                    screen: screenSize,
+                                    onEdgeExit: _beginClose,
                                     onTap: _onTap,
                                     onDoubleTap: _onDoubleTap,
                                     // 仅视频区域处理小窗移动/缩放，避免与控制按钮竞争手势。
