@@ -1,6 +1,13 @@
 # iOS 分支当前进度
 
-分支 `Kan9e/PiliNara:feat/ios-swipe-back`。**2.2.0+6236** 已发布为 iOS Release，标签 `v2.2.0-ios.6236` 指向构建提交 `31f3fcd`。[GitHub Release](https://github.com/Kan9e/PiliNara/releases/tag/v2.2.0-ios.6236) · [构建记录](https://github.com/Kan9e/PiliNara/actions/runs/45959594475)
+分支 `Kan9e/PiliNara:feat/ios-swipe-back`。**2.2.1+6298** 已作为 iOS Release 发布，构建提交为 `dc9c4868f`。[GitHub Release](https://github.com/Kan9e/PiliNara/releases/tag/v2.2.1-ios.6298) · [构建记录](https://github.com/Kan9e/PiliNara/actions/runs/48329493209)
+
+## 上游 2.2.1 与首次上滑全屏
+
+- 已合入上游 `5b5fd2004`。直播页同时保留下滑返回外层和上游页面主题，播放器 `play` 同时保留上游 `userInitiated` 参数和小窗诊断。
+- `4846a9c23` 修复 iOS 详情页中央快速上滑：旧识别器在单次移动 55 个逻辑像素的测试中，以移动后的点开始计距，读到的位移为 0。改为从原始单指按下点识别明确上滑，同一次滑动只消费一次。手动全屏切换期间过滤 iOS 方向传感器回调，避免旧的竖屏事件覆盖横屏目标。
+- 本地 39 项测试通过（首次上滑 4、逐层返回 9、方向 4、小窗边缘关闭 22）。待真机在竖持冷启动后打开首个横版视频，直接快速上滑，再检查退出全屏和小窗续播。LiveContainer 与独立安装分开验证。
+- 专用 IPA 工作流改用 `macos-26-intel`，绕过 macOS ARM 运行器容量限制。CI 全部测试通过，包内版本、iOS ARM64 切片和构建产物 SHA-256 已核对。
 
 ## 已交付与验证
 
@@ -9,7 +16,7 @@
 | 下滑返回 | 设置 → 播放设置 → 播放器下滑返回。非全屏播放器中央下滑可返回，短拖可取消。 | 用户已在 6233 真机确认下滑返回可用。 |
 | 小窗续播 | 6235（`3351412`）调整了 iOS 音量监听。页面销毁时只取消监听，音频会话由播放控制器管理。原症状为小窗显示两条杠、音画均停，切换两次才恢复。 | 用户已在 6235 真机确认修复。6236 保留此实现。 |
 | 下滑起手 | 6236 让视频缩放、详情裁剪和首页遮罩随同一拖动进度变化。短拖沿原路径回弹。 | 用户确认 6236 可用。9 项手势测试通过。1194 × 834 横屏测试中，下拉 36 个逻辑像素后视频宽度已缩小超过 10%，详情仍部分可见，首页黑色遮罩的不透明度高于 30%。 |
-| 发布附件 | 使用专用工作流产出的 ARM64 IPA。 | 核对包内版本号和构建号，从公开 Release 下载后确认 SHA-256 与构建产物一致。 |
+| 旧版发布 | 6236（`31f3fcd`）的 ARM64 IPA。 | 从 [GitHub Release](https://github.com/Kan9e/PiliNara/releases/tag/v2.2.0-ios.6236) 下载后确认 SHA-256 与 CI 产物一致。 |
 
 ## iPhone 方向验证
 
