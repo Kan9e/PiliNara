@@ -778,7 +778,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _pendingLayoutOrientation = param;
       return;
     }
-    if (Platform.isIOS && !visible) return;
+    // The initial sensor sample can arrive while a manual landscape request
+    // still awaits SystemChrome and isFullScreen still describes the detail page.
+    if (Platform.isIOS && (!visible || (_fsProcessing && isManualFS))) return;
     if (controlsLock.value) return;
     final orientation = param.orientation;
     final isFullScreen = this.isFullScreen.value;

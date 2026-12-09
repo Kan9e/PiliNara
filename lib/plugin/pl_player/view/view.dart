@@ -1260,6 +1260,19 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       swipe.update(details.focalPoint.dy - _swipeBackOrigin!.dy);
       return;
     }
+    // A fast first swipe can cross touch slop in its only move event.
+    // Use the touch-down position before the ordinary pan classifier returns.
+    if (Platform.isIOS &&
+        (_gestureType == null || _gestureType == .center) &&
+        !isFullScreen &&
+        !widget.isPipMode &&
+        plPlayerController.enableSlideFS &&
+        !plPlayerController.fullScreenGestureReverse &&
+        _scaleGestureRecognizer.takeCenterSwipeUp(details, maxWidth)) {
+      _gestureType = .center_up;
+      plPlayerController.triggerFullScreen(status: true);
+      return;
+    }
     if (_gestureType == null) {
       final cumulativeDelta = details.localFocalPoint - _initialFocalPoint!;
       if (cumulativeDelta.distanceSquared < 1) return;
