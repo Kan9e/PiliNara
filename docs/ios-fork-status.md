@@ -1,12 +1,12 @@
 # iOS 分支当前进度
 
-分支 `Kan9e/PiliNara:feat/ios-swipe-back`。**2.2.1+6298** 已作为 iOS Release 发布，构建提交为 `dc9c4868f`。[GitHub Release](https://github.com/Kan9e/PiliNara/releases/tag/v2.2.1-ios.6298) · [构建记录](https://github.com/Kan9e/PiliNara/actions/runs/48329493209)
+分支 `Kan9e/PiliNara:feat/ios-swipe-back`。最新体验包 **2.2.2+6358** 对应合并提交 `b088a7b84`。[IPA 构建记录](https://github.com/Kan9e/PiliNara/actions/runs/51521603983) · [上次公开发布 2.2.1+6298](https://github.com/Kan9e/PiliNara/releases/tag/v2.2.1-ios.6298)
 
 ## 上游 2.2.2（2026-12-24）
 
 - 已合入 `Starfallan/PiliNara:main` 的 `661ebe469`。视频页按小窗实际持有者判断保活，视频小窗按会话编号排除过期关闭回调。视频和直播共用上游显示尺寸算法，滑出关闭时关闭额外的位置与缩放补间。
 - 本机 Flutter 3.47.9 下，原工作区 51 项手势与方向测试通过。独立兼容环境另通过 4 项小窗缩放、13 项资源清理和 2 项小窗挂载测试。该环境适配了旧版界面依赖，两个小窗服务、过渡协调器和边缘手势文件与合并代码一致。
-- 待使用上游指定的 Flutter 3.50.2 构建 IPA，真机复核首次上滑、逐层返回、续播及边缘关闭。
+- Flutter 3.50.2 专用工作流通过 39 项回归测试并构建 IPA。已核对本地包的完整性、版本、ARM64 架构和 GitHub 产物 SHA-256。待真机复核首次上滑、逐层返回、小窗续播及边缘关闭。
 
 ## 上游 2.2.1 与首次上滑全屏
 
