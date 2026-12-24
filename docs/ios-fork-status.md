@@ -1,6 +1,6 @@
 # iOS 分支当前进度
 
-分支 `Kan9e/PiliNara:feat/ios-swipe-back`。最新体验包 **2.2.2+6358** 对应合并提交 `b088a7b84`。[IPA 构建记录](https://github.com/Kan9e/PiliNara/actions/runs/51521603983) · [上次公开发布 2.2.1+6298](https://github.com/Kan9e/PiliNara/releases/tag/v2.2.1-ios.6298)
+分支 `Kan9e/PiliNara:feat/ios-swipe-back`。最新正式版 **2.2.2+6358** 的标签 `v2.2.2-ios.6358` 指向构建提交 `b088a7b84`。公开下载的 IPA 与构建产物 SHA-256 一致。[GitHub Release](https://github.com/Kan9e/PiliNara/releases/tag/v2.2.2-ios.6358) · [IPA 构建记录](https://github.com/Kan9e/PiliNara/actions/runs/51521603983) · [发布校验](https://github.com/Kan9e/PiliNara/actions/runs/51547725020)
 
 ## 上游 2.2.2（2026-12-24）
 
